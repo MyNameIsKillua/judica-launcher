@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "game": {
+    "name": "Judica: Trial of Gods",
+    "version": "0.26.0"
+  },
+  "launcher": {
+    "version": "1.0.0",
+    "download": "https://github.com/MyNameIsKillua/judica-launcher/releases/latest"
+  },
+  "minecraft": "26.3",
+  "fabricLoader": "0.20.1",
+  "server": {
+    "name": "Judica",
+    "address": "100.103.5.55"
+  },
+  "mods": [
+    {
+      "id": "fabric-api",
+      "file": "fabric-api-0.168.0+26.3.jar",
+      "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.168.0%2B26.3/fabric-api-0.168.0%2B26.3.jar",
+      "sha1": "fcbba93cdddf717dcd35238370f1798ebb7dae46"
+    },
+    {
+      "id": "judica",
+      "file": "judica-0.26.0.jar",
+      "url": "https://github.com/MyNameIsKillua/judica-launcher/releases/download/mod-0.26.0/judica-0.26.0.jar",
+      "sha1": "2672ac89ac7a66b5e30c390527f680ea1cc86f3c"
+    }
+  ]
+}

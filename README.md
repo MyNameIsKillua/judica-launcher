@@ -23,9 +23,9 @@ Windows zeigt beim ersten Start eventuell „Der Computer wurde durch Windows ge
 2. Der Launcher lädt die Spieldaten von GitHub, prüft jede Datei per SHA-1 und richtet alles ein:
    - Fabric Loader für Minecraft 26.3,
    - die Mods (Fabric API und Judica) in einem eigenen Spielordner `%APPDATA%\.judica\game`, getrennt von allen anderen Installationen,
-   - den Server in der Serverliste,
+   - den Server in der Serverliste und für das Judica-Menü (`config/judica-server.properties`),
    - das Profil **„Judica: Trial of Gods“** im Minecraft Launcher.
-3. Der Minecraft Launcher öffnet sich: „Judica: Trial of Gods“ wählen, **Spielen**, dann **Mehrspieler → Judica**.
+3. Der Minecraft Launcher öffnet sich: „Judica: Trial of Gods“ wählen und **Spielen** drücken. Im Judica-Menü bringt dich **SPIELEN** direkt auf den Server (ab Mod 0.27.0).
 
 Anmeldung und Spielstart laufen über den offiziellen Minecraft Launcher mit deinem eigenen Microsoft-Konto. Der Judica Launcher sieht keine Zugangsdaten.
 

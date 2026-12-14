@@ -150,6 +150,17 @@ public final class SelfTest {
             check(Files.isRegularFile(mc.resolve("launcher_profiles.json.vor-judica")), "Profil: Sicherung angelegt");
             check(Files.readString(mc.resolve("launcher_profiles.json.vor-judica")).contains("Mein Profil")
                     && !Files.readString(mc.resolve("launcher_profiles.json.vor-judica")).contains("judica\""), "Profil: Sicherung ist der Originalstand");
+            installer.ensureServerList(m, quiet);
+            java.util.Properties sp = new java.util.Properties();
+            try (var in = Files.newBufferedReader(env.gameDir().resolve("config").resolve("judica-server.properties"), StandardCharsets.UTF_8)) {
+                sp.load(in);
+            }
+            check(m.serverAddress().equals(sp.getProperty("address")) && m.serverName().equals(sp.getProperty("name")),
+                    "Serverdatei: SPIELEN kennt den Server (" + sp + ")");
+            check(Files.isRegularFile(env.gameDir().resolve("servers.dat")), "Serverdatei: Serverliste daneben");
+            java.util.Properties odd = new java.util.Properties();
+            odd.load(new java.io.StringReader("v=" + Installer.escape("Ä\\b\nc=d")));
+            check("Ä\\b\nc=d".equals(odd.getProperty("v")), "Serverdatei: Sonderzeichen kommen unverändert zurück");
         } finally {
             try (var walk = Files.walk(tmp)) {
                 walk.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete());

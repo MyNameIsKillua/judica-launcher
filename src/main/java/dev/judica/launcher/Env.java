@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 
 /** Where things live on the player's PC, the launcher's own settings, and the helpers that look at the rest of the system. */
 public final class Env {
-    public static final String VERSION = "1.0.0";
+    public static final String VERSION = "1.1.0";
     public static final String REPO = "MyNameIsKillua/judica-launcher";
     public static final String MANIFEST_URL = "https://raw.githubusercontent.com/" + REPO + "/main/manifest.json";
     public static final String RELEASES_URL = "https://github.com/" + REPO + "/releases";

@@ -252,7 +252,7 @@ public final class LauncherWindow {
                 + "<p style='margin:0 0 7px 0'><b style='color:#E6CB92'>2.</b> <b>Tailscale</b> installieren und mit der Einladung "
                 + "anmelden. Der Server ist privat und nur so erreichbar.</p>"
                 + "<p style='margin:0'><b style='color:#E6CB92'>3.</b> Hier <b>SPIELEN</b> drücken. Im Minecraft Launcher "
-                + "„Judica: Trial of Gods“ wählen, <b>Spielen</b>, dann Mehrspieler → „Judica“.</p></div></html>");
+                + "„Judica: Trial of Gods“ wählen, <b>Spielen</b>, im Judica-Menü <b>SPIELEN</b>: du landest direkt auf dem Server.</p></div></html>");
         text.setFont(Theme.font(12.5f));
         text.setForeground(Theme.TEXT);
         text.setVerticalAlignment(JLabel.TOP);
@@ -477,7 +477,7 @@ public final class LauncherWindow {
                 env.startMinecraftLauncher();
                 append("Minecraft Launcher geöffnet.");
                 p.step("Im Minecraft Launcher „Judica: Trial of Gods“ wählen und SPIELEN drücken. "
-                        + "Dann Mehrspieler → „" + m.serverName() + "“.", 1.0);
+                        + "Im Judica-Menü bringt dich SPIELEN direkt auf „" + m.serverName() + "“.", 1.0);
                 if (Env.tailscale() != Env.TailscaleState.RUNNING) {
                     append("Hinweis: Tailscale ist nicht verbunden. Ohne Tailscale ist der Server nicht erreichbar.");
                 }

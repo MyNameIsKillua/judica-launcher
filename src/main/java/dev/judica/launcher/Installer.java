@@ -157,6 +157,33 @@ public final class Installer {
             updated = Nbt.ensureServer(null, m.serverName(), m.serverAddress());
         }
         Env.writeAtomic(servers, updated);
+        writeServerConfig(m);
+    }
+
+    /**
+     * {@code config/judica-server.properties} in the game folder: with it, SPIELEN in Judica's main menu joins this server directly instead of
+     * opening the list of worlds, and MATCH BEITRETEN is switched off (Judica mod 0.27.0 and later; older versions ignore the file).
+     */
+    void writeServerConfig(Manifest m) throws IOException {
+        String text = "# Geschrieben vom Judica Launcher " + Env.VERSION + ". SPIELEN im Hauptmenü verbindet direkt mit diesem Server.\n"
+                + "name=" + escape(m.serverName()) + "\n"
+                + "address=" + escape(m.serverAddress()) + "\n";
+        Path file = env.gameDir().resolve("config").resolve("judica-server.properties");
+        Files.createDirectories(file.getParent());
+        Env.writeAtomic(file, text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /** A value for a properties file: backslashes, line breaks and non-ASCII escaped, so the file is read back as written. */
+    static String escape(String value) {
+        StringBuilder b = new StringBuilder();
+        for (char c : value.toCharArray()) {
+            if (c == '\\') b.append("\\\\");
+            else if (c == '\n') b.append("\\n");
+            else if (c == '\r') b.append("\\r");
+            else if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
+        }
+        return b.toString();
     }
 
     // --- launcher profile --------------------------------------------------------------------------------------------------

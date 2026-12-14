@@ -2,6 +2,7 @@
 #   dist\Judica Launcher\                     app folder with its own Java runtime
 #   dist\Judica-Launcher-<v>-portable.zip     that folder zipped (no installation needed)
 #   dist\Judica-Launcher-Setup-<v>.exe        installer (needs WiX 3 in .tools\wix or on PATH)
+#   dist\Judica-Launcher-<v>.msi              the same as MSI, for the launcher's own update
 # Needs a JDK 21 or newer (with jpackage). Nothing is downloaded by this script.
 param(
     [string]$Jdk = $env:JAVA_HOME,
@@ -68,6 +69,14 @@ if (-not $SkipInstaller) {
         $setup = Join-Path $dist "Judica-Launcher-Setup-$version.exe"
         Move-Item (Join-Path $dist "Judica Launcher-$version.exe") $setup -Force
         Write-Host "Installer: $setup"
+        # the same package as MSI, for the launcher's own update (Updater: msiexec /qn, per user, same upgrade code)
+        Invoke-Tool 'jpackage.exe' ($common + @('--type', 'msi', '--app-image', (Join-Path $dist 'Judica Launcher'),
+            '--win-per-user-install', '--win-menu', '--win-menu-group', 'Judica', '--win-shortcut',
+            '--win-upgrade-uuid', '6f1d8e0a-4c47-4f0e-9a3c-2b7d5e8f9a11'))
+        $msi = Join-Path $dist "Judica-Launcher-$version.msi"
+        Move-Item (Join-Path $dist "Judica Launcher-$version.msi") $msi -Force
+        $sha1 = (Get-FileHash $msi -Algorithm SHA1).Hash.ToLower()
+        Write-Host "Update-Paket: $msi (SHA-1 $sha1)"
     }
 }
 Get-ChildItem $dist | Format-Table Name, Length

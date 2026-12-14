@@ -32,7 +32,7 @@ Anmeldung und Spielstart laufen über den offiziellen Minecraft Launcher mit dei
 ## Updates
 
 Neue Spielversionen kommen automatisch: Der Launcher liest bei jedem Start [`manifest.json`](manifest.json) und lädt geänderte Dateien nach.
-Gibt es eine neue Launcher-Version, zeigt er das im Status an.
+Ab Version 1.2.0 aktualisiert sich auch der Launcher selbst: Beim Start lädt er eine neue Version (`Judica-Launcher-<v>.msi`, SHA-1 geprüft), schließt sich, installiert sie still für deinen Benutzer (keine Administratorrechte) und startet neu. Das gilt für die mit dem Setup installierte Fassung; die portable ZIP zeigt nur einen Hinweis mit Download-Link. Wer noch 1.0.0 oder 1.1.0 hat, installiert 1.2.0 einmal von Hand.
 
 ## Für den Betreiber
 
@@ -40,6 +40,9 @@ Gibt es eine neue Launcher-Version, zeigt er das im Status an.
   in `manifest.json` Version, Dateiname, URL und SHA-1 eintragen, committen. Fertig, kein neuer Launcher nötig.
 - **Launcher bauen:** `.\build.ps1` (JDK 21+ mit `jpackage`; für den Installer WiX 3 in `.tools\wix` oder im PATH).
   Der Build führt vorher die Selbsttests aus (`src/test`).
+- **Neuer Launcher:** `VERSION` in `Env.java` erhöhen, `.\build.ps1`, Release `v<version>` mit Setup-EXE, MSI und ZIP als „latest“,
+  dann in `manifest.json` unter `launcher` Version und `installer` (MSI-Name, URL, SHA-1 aus der Build-Ausgabe) eintragen und pushen.
+  Installierte Launcher ab 1.2.0 aktualisieren sich damit beim nächsten Start selbst.
 
 ## Was der Launcher auf deinem PC verändert
 

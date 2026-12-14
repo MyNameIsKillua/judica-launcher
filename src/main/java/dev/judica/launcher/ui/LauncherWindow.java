@@ -5,6 +5,7 @@ import dev.judica.launcher.Http;
 import dev.judica.launcher.Installer;
 import dev.judica.launcher.Manifest;
 import dev.judica.launcher.ServerPing;
+import dev.judica.launcher.Updater;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -333,6 +334,7 @@ public final class LauncherWindow {
                         manifest = Installer.loadManifest(env, http, progressSink());
                         Manifest m = manifest;
                         SwingUtilities.invokeLater(() -> showManifest(m));
+                        selfUpdate(m);
                     } catch (IOException e) {
                         String msg = e.getMessage();
                         SwingUtilities.invokeLater(() -> {
@@ -361,6 +363,45 @@ public final class LauncherWindow {
             rowLauncher.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
         } else {
             rowLauncher.set(Theme.GREEN, "Version " + Env.VERSION + " ist aktuell", "Spieldaten kommen automatisch von GitHub", null);
+        }
+    }
+
+    /**
+     * The launcher's own update (from 1.2.0 on, {@link Updater}): only for an installed launcher, only while nothing is being installed,
+     * one attempt per version. Runs on the status thread; on success the launcher closes and the update script starts the new version.
+     */
+    private void selfUpdate(Manifest m) {
+        Updater updater = new Updater(env, http);
+        java.nio.file.Path exe = Updater.appExe();
+        if (busy || !updater.shouldUpdate(m, exe)) return;
+        busy = true; // at once, so that SPIELEN cannot start an installation in between
+        SwingUtilities.invokeLater(() -> {
+            play.setEnabled(false);
+            ram.setEnabled(false);
+            rowLauncher.set(Theme.GOLD, "Update auf " + m.launcherVersion() + " wird geladen …", "Der Launcher startet danach neu", null);
+            append("Neue Launcher-Version " + m.launcherVersion() + ": wird geladen und installiert.");
+        });
+        try {
+            java.nio.file.Path msi = updater.download(m);
+            updater.apply(m.launcherVersion(), msi, exe);
+            SwingUtilities.invokeLater(() -> {
+                append("Update geladen und geprüft. Der Launcher schließt sich, installiert " + m.launcherVersion() + " und startet neu.");
+                rowLauncher.set(Theme.GOLD, "Update auf " + m.launcherVersion() + " wird installiert", "Der Launcher startet gleich neu", null);
+                Timer t = new Timer(1500, e -> System.exit(0));
+                t.setRepeats(false);
+                t.start();
+            });
+        } catch (IOException | RuntimeException e) {
+            String msg = e.getMessage();
+            SwingUtilities.invokeLater(() -> {
+                append("Update nicht möglich (" + msg + "). Du kannst den Launcher von GitHub laden.");
+                busy = false;
+                play.setEnabled(true);
+                ram.setEnabled(true);
+                showManifest(m);
+            });
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

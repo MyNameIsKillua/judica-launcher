@@ -26,6 +26,7 @@ public final class SelfTest {
         manifestOfRepository(repo.resolve("manifest.json"));
         manifestRejectsBadInput();
         versionsCompare();
+        selfUpdate();
         varIntRoundTrip();
         profileWrittenNextToOthers();
         System.out.println("SelfTest: " + passed + " bestanden, " + FAILED.size() + " fehlgeschlagen");
@@ -101,6 +102,25 @@ public final class SelfTest {
         } catch (RuntimeException e) {
             return true;
         }
+    }
+
+    private static void selfUpdate() throws Exception {
+        String base = Files.readString(repoRoot.resolve("manifest.json"));
+        Manifest without = Manifest.parse(base);
+        check(without.launcherPackage() == null || without.launcherPackage().file().endsWith(".msi"), "Update: Manifest ohne oder mit MSI lesbar");
+        String with = base.replaceFirst("\"launcher\"\\s*:\\s*\\{", "\"launcher\": {\"installer\": {\"file\": \"Judica-Launcher-9.0.0.msi\", "
+                + "\"url\": \"https://x/Judica-Launcher-9.0.0.msi\", \"sha1\": \"" + "b".repeat(40) + "\"},");
+        check(Manifest.parse(with).launcherPackage().sha1().equals("b".repeat(40)), "Update: MSI-Eintrag gelesen");
+        check(fails(with.replace("https://x/Judica", "http://x/Judica")), "Update: kein HTTP");
+        check(fails(with.replace("9.0.0.msi\", \"url", "9.0.0.exe\", \"url")), "Update: nur MSI");
+        Path local = Path.of("C:\\Users\\a\\AppData\\Local");
+        check(Updater.installed(local.resolve("Judica Launcher").resolve("Judica Launcher.exe"), local), "Update: installierte Fassung erkannt");
+        check(!Updater.installed(Path.of("C:\\Spiele\\Judica Launcher\\Judica Launcher.exe"), local), "Update: portable Fassung bleibt unberührt");
+        check(!Updater.installed(null, local), "Update: ohne Startprogramm kein Update");
+        String script = Updater.script(4711, Path.of("C:\\u\\100% x\\a.msi"), Path.of("C:\\L\\Judica Launcher.exe"),
+                Path.of("C:\\u\\a.log"), Path.of("C:\\u\\a.result"));
+        check(script.contains("\"PID eq 4711\"") && script.contains("msiexec /i \"C:\\u\\100%% x\\a.msi\" /qn")
+                && script.contains("start \"\" \"C:\\L\\Judica Launcher.exe\"") && script.contains("\r\n"), "Update: Skript wartet, installiert still, startet neu");
     }
 
     private static void versionsCompare() {

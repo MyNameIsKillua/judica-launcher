@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * the server address or a mod needs only a new manifest, not a new EXE.
  */
 public record Manifest(int schema, String gameName, String gameVersion, String launcherVersion, String launcherDownload,
-                       String minecraft, String fabricLoader, String serverName, String serverAddress, List<Mod> mods) {
+                       String minecraft, String fabricLoader, String serverName, String serverAddress, List<Mod> mods, LauncherPackage launcherPackage) {
 
     public static final int SCHEMA = 1;
     private static final Pattern SHA1 = Pattern.compile("[0-9a-f]{40}");
@@ -19,6 +19,15 @@ public record Manifest(int schema, String gameName, String gameVersion, String l
 
     public record Mod(String id, String file, String url, String sha1) {
     }
+
+    /**
+     * The MSI package of the launcher version the manifest names ({@code launcher.installer}, optional): with it an installed launcher
+     * updates itself (from 1.2.0 on). Launchers before 1.2.0 ignore the field.
+     */
+    public record LauncherPackage(String file, String url, String sha1) {
+    }
+
+    private static final Pattern MSI = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]{0,120}\\.msi");
 
     public static Manifest parse(String json) {
         Map<String, Object> m = Json.object(json);
@@ -38,9 +47,17 @@ public record Manifest(int schema, String gameName, String gameVersion, String l
             mods.add(entry);
         }
         if (mods.isEmpty()) throw new IllegalArgumentException("Manifest nennt keine Mods");
+        LauncherPackage installer = null;
+        if (launcher.get("installer") instanceof Map<?, ?>) {
+            Map<String, Object> in = Json.obj(launcher, "installer");
+            installer = new LauncherPackage(Json.str(in, "file"), Json.str(in, "url"), Json.str(in, "sha1").toLowerCase());
+            if (!MSI.matcher(installer.file()).matches()) throw new IllegalArgumentException("Ungültiger Installer-Name: " + installer.file());
+            if (!SHA1.matcher(installer.sha1()).matches()) throw new IllegalArgumentException("Ungültige SHA-1 für " + installer.file());
+            if (!installer.url().startsWith("https://")) throw new IllegalArgumentException("Nur HTTPS-Downloads erlaubt: " + installer.url());
+        }
         Manifest result = new Manifest(schema, Json.str(game, "name"), Json.str(game, "version"), Json.str(launcher, "version"),
                 Json.str(launcher, "download"), Json.str(m, "minecraft"), Json.str(m, "fabricLoader"), Json.str(server, "name"),
-                Json.str(server, "address"), List.copyOf(mods));
+                Json.str(server, "address"), List.copyOf(mods), installer);
         for (String v : List.of(result.minecraft, result.fabricLoader, result.gameVersion, result.launcherVersion)) {
             if (!VERSION.matcher(v).matches()) throw new IllegalArgumentException("Ungültige Versionsangabe: " + v);
         }
